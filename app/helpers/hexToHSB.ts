@@ -23,7 +23,6 @@ export function hexToHsb(hexColor: string): [number, number, number] {
     const brightness = maxColor;
 
     // Saturation is based on the difference of the max and min values
-    const delta = maxColor - minColor;
     let saturation;
 
     if (maxColor === 0) {
@@ -53,4 +52,4 @@ export function hexToHsb(hexColor: string): [number, number, number] {
 
     // Return HSB values as a tuple
     return [hue, saturation, brightness];
-};
+}

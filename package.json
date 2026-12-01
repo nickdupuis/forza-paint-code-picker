@@ -8,7 +8,8 @@
     "build": "npm run generate-colors && remix vite:build && node scripts/post-build.mjs",
     "dev": "npm run generate-colors && vite dev",
     "lint": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint .",
-    "typecheck": "tsc",
+    "test": "vitest run",
+    "typecheck": "tsc --pretty false",
     "build-csv": "python ./util/scripts/forza-color-parser.py",
     "deploy": "npm run build && gh-pages -d build/client --dotfiles"
   },
@@ -23,12 +24,21 @@
     "@remix-run/dev": "^2.15.0",
     "@types/react": "^18.2.20",
     "@types/react-dom": "^18.2.7",
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
     "autoprefixer": "^10.4.19",
+    "eslint": "^8.57.1",
+    "eslint-import-resolver-typescript": "^3.6.3",
+    "eslint-plugin-import": "^2.31.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
     "gh-pages": "^6.1.1",
     "postcss": "^8.4.38",
     "tailwindcss": "^3.4.1",
     "typescript": "^5.1.6",
-    "vite": "^5.4.0"
+    "vite": "^5.4.0",
+    "vitest": "^2.1.9"
   },
   "engines": {
     "node": ">=18.0.0"

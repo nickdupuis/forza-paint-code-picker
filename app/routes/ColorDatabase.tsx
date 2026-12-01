@@ -24,7 +24,7 @@ export default function ColorDatabase() {
                 navigate(`./${lastId}`, { replace: true });
             }
         }
-    }, []);
+    }, [navigate, params.colorId]);
 
     // Handle the change from ColorPicker
     const onColorChange = (color: CarColor) => {

@@ -1,24 +1,30 @@
 /**
  * Turns a forza HSB value into an RGB value that can be used to provide previews.
- * 
+ *
  * For example, If this method were called with the Porsche Irish Green HSB value:
- * convertDecimalHsbToRgb(.39, .71, .36), you would get the RGB value [27, 92, 49] 
- * 
- * @param decimalHue 
- * @param saturation 
- * @param brightness 
+ * convertDecimalHsbToRgb(.39, .71, .36), you would get the RGB value [27, 92, 49]
+ *
+ * @param decimalHue
+ * @param saturation
+ * @param brightness
  * @returns {number[]} - A length 3 array representing red/green/blue values
  */
-export function hsbToRgb(decimalHue: number, saturation: number, brightness: number) {
-    // Hue is the angle around the color wheel
-    let hue = decimalHue * 360;
+export function hsbToRgb(
+    decimalHue: number,
+    saturation: number,
+    brightness: number,
+): [number, number, number] {
+    const normalizedHue = ((decimalHue % 1) + 1) % 1;
+    const normalizedSaturation = Math.min(1, Math.max(0, saturation));
+    const normalizedBrightness = Math.min(1, Math.max(0, brightness));
+    const hue = normalizedHue * 360;
 
     // Calculate chroma, the maximum color intensity
-    let chroma = saturation * brightness;
+    const chroma = normalizedSaturation * normalizedBrightness;
 
     // Calculate the intermediate values
-    let x = chroma * (1 - Math.abs((hue / 60) % 2 - 1));
-    let m = brightness - chroma;
+    const x = chroma * (1 - Math.abs((hue / 60) % 2 - 1));
+    const m = normalizedBrightness - chroma;
 
     // Initialize RGB values
     let red, green, blue;
@@ -39,9 +45,9 @@ export function hsbToRgb(decimalHue: number, saturation: number, brightness: num
     }
 
     // Adjust RGB values by adding the brightness factor
-    let finalRed = Math.round((red! + m) * 255);
-    let finalGreen = Math.round((green! + m) * 255);
-    let finalBlue = Math.round((blue! + m) * 255);
+    const finalRed = Math.round((red! + m) * 255);
+    const finalGreen = Math.round((green! + m) * 255);
+    const finalBlue = Math.round((blue! + m) * 255);
 
     return [finalRed, finalGreen, finalBlue];
 }

@@ -3,7 +3,7 @@ import ColorDisplay from "./ColorDisplay";
 
 export interface ColorInfoProps {
     selectedColor?: CarColor;
-};
+}
 
 const ColorInfo = ({ selectedColor }: ColorInfoProps) => (
     <div>

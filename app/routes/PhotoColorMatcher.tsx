@@ -1,5 +1,5 @@
 import type { MetaFunction } from "@remix-run/node";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DragEvent, MouseEvent } from "react";
 import { useLoaderData } from "@remix-run/react";
 import ColorInfo from "~/components/ColorInfo";
@@ -242,7 +242,7 @@ export default function PhotoColorMatcher() {
         };
     }, [loadedImage]);
 
-    const loadImage = async (file?: File) => {
+    const loadImage = useCallback(async (file?: File) => {
         if (!file) {
             return;
         }
@@ -291,7 +291,7 @@ export default function PhotoColorMatcher() {
                 setUploadError("This image could not be opened. Try a PNG, JPEG, or WebP file.");
             }
         }
-    };
+    }, []);
 
     useEffect(() => {
         const handlePaste = (event: ClipboardEvent) => {
@@ -436,7 +436,7 @@ export default function PhotoColorMatcher() {
                             >
                                 <img
                                     src={loadedImage.url}
-                                    alt="Uploaded image for color sampling"
+                                    alt="Uploaded color-sampling source"
                                     draggable={false}
                                     className="block max-h-[34rem] max-w-full select-none object-contain"
                                 />

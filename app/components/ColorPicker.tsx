@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CarColor } from "~/types/CarColor";
 
 export interface ColorPickerProps {
-    colors: CarColor[],
-    handleColorChange: Function,
-    initialColor?: CarColor,
-};
+    colors: CarColor[];
+    handleColorChange: (color: CarColor) => void;
+    initialColor?: CarColor;
+}
 
 interface SearchableSelectProps {
     label: string;
@@ -16,54 +16,75 @@ interface SearchableSelectProps {
 }
 
 function SearchableSelect({ label, options, value, placeholder, onChange }: SearchableSelectProps) {
-    // State for the search query and dropdown visibility
     const [search, setSearch] = useState("");
-
-    // State to track if the dropdown is open
     const [isOpen, setIsOpen] = useState(false);
-
-    // Ref for the dropdown container to handle outside clicks
     const ref = useRef<HTMLDivElement>(null);
+    const listboxId = useId();
 
-    // Filter options based on search query
     const filtered = search
-        ? options.filter(o => o.toLowerCase().includes(search.toLowerCase()))
+        ? options.filter((option) => option.toLowerCase().includes(search.toLowerCase()))
         : options;
 
-    // Close dropdown when clicking outside
     useEffect(() => {
-        const handleClick = (e: MouseEvent) => {
-            if (ref.current && !ref.current.contains(e.target as Node)) {
+        const handleClick = (event: MouseEvent) => {
+            if (ref.current && !ref.current.contains(event.target as Node)) {
                 setIsOpen(false);
             }
         };
+
         document.addEventListener("mousedown", handleClick);
         return () => document.removeEventListener("mousedown", handleClick);
     }, []);
 
     return (
-        <div ref={ref} className="flex flex-col gap-1.5 relative">
+        <div ref={ref} className="relative flex flex-col gap-1.5">
             <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">{label}</span>
             <input
                 type="text"
+                role="combobox"
+                aria-expanded={isOpen}
+                aria-controls={listboxId}
                 className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-fuchsia-400 focus:border-transparent"
                 placeholder={placeholder}
-                value={isOpen ? search : value || ""}
-                onChange={(e) => { setSearch(e.target.value); setIsOpen(true); }}
-                onFocus={() => { setIsOpen(true); setSearch(""); }}
+                value={isOpen ? search : value}
+                onChange={(event) => {
+                    setSearch(event.target.value);
+                    setIsOpen(true);
+                }}
+                onFocus={() => {
+                    setIsOpen(true);
+                    setSearch("");
+                }}
+                onKeyDown={(event) => {
+                    if (event.key === "Escape") {
+                        setIsOpen(false);
+                    }
+                }}
             />
             {isOpen && (
-                <ul className="absolute top-full left-0 right-0 mt-1 max-h-60 overflow-y-auto bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20">
+                <ul
+                    id={listboxId}
+                    role="listbox"
+                    className="absolute top-full left-0 right-0 mt-1 max-h-60 overflow-y-auto bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20"
+                >
                     {filtered.length === 0 && (
                         <li className="px-3 py-2 text-sm text-gray-400">No results</li>
                     )}
-                    {filtered.map((option, index) => (
-                        <li
-                            key={`${option}-${index}`}
-                            className={`px-3 py-2 text-sm cursor-pointer hover:bg-fuchsia-50 hover:text-fuchsia-600 dark:hover:bg-fuchsia-950/50 dark:hover:text-fuchsia-300 ${option === value ? 'bg-fuchsia-50 text-fuchsia-600 dark:bg-fuchsia-950/50 dark:text-fuchsia-300' : 'text-gray-900 dark:text-gray-100'}`}
-                            onMouseDown={() => { onChange(option); setIsOpen(false); setSearch(""); }}
-                        >
-                            {option}
+                    {filtered.map((option) => (
+                        <li key={option} role="presentation">
+                            <button
+                                type="button"
+                                role="option"
+                                aria-selected={option === value}
+                                className={`w-full px-3 py-2 text-left text-sm hover:bg-fuchsia-50 hover:text-fuchsia-600 dark:hover:bg-fuchsia-950/50 dark:hover:text-fuchsia-300 ${option === value ? "bg-fuchsia-50 text-fuchsia-600 dark:bg-fuchsia-950/50 dark:text-fuchsia-300" : "text-gray-900 dark:text-gray-100"}`}
+                                onClick={() => {
+                                    onChange(option);
+                                    setIsOpen(false);
+                                    setSearch("");
+                                }}
+                            >
+                                {option}
+                            </button>
                         </li>
                     ))}
                 </ul>
@@ -73,39 +94,34 @@ function SearchableSelect({ label, options, value, placeholder, onChange }: Sear
 }
 
 const ColorPicker = ({ colors, handleColorChange, initialColor }: ColorPickerProps) => {
-    // Keeps track of the selected manufacturer
-    const [selectedManufacturer, setSelectedManufacturer] = useState<string>(initialColor?.MAKE || "");
+    const [selectedManufacturer, setSelectedManufacturer] = useState(initialColor?.MAKE || "");
+    const [selectedColorName, setSelectedColorName] = useState(initialColor?.COLOUR_NAME || "");
 
-    // List of manufacturers to display
-    const manufacturers = [...new Set(colors.map(c => c.MAKE))];
-
-    // List of available colors to display
-    const [colorNameOptions, setColorNameOptions] = useState<CarColor[]>(
-        initialColor ? colors.filter(c => c.MAKE === initialColor.MAKE) : []
+    const manufacturers = useMemo(
+        () => [...new Set(colors.map((color) => color.MAKE))].filter(Boolean).sort(),
+        [colors],
+    );
+    const colorNameOptions = useMemo(
+        () => colors.filter((color) => color.MAKE === selectedManufacturer),
+        [colors, selectedManufacturer],
     );
 
-    // Keeps track of the selected color
-    const [selectedColorName, setSelectedColorName] = useState<string>(initialColor?.COLOUR_NAME || "");
-
-    // Update the color options when a manufacturer is selected
-    useEffect(() => {
-        const nextColorOptions: CarColor[] = colors.filter(color => color.MAKE === selectedManufacturer);
-
-        setColorNameOptions(nextColorOptions);
-
-        // Update the selected color to the first in the list when the options
-        if (nextColorOptions.length && nextColorOptions[0]["COLOUR_NAME"]) {
-            setSelectedColorName(nextColorOptions[0]["COLOUR_NAME"]);
+    const selectManufacturer = (manufacturer: string) => {
+        setSelectedManufacturer(manufacturer);
+        const firstColor = colors.find((color) => color.MAKE === manufacturer);
+        if (firstColor) {
+            setSelectedColorName(firstColor.COLOUR_NAME);
+            handleColorChange(firstColor);
         }
-    }, [selectedManufacturer])
+    };
 
-    // Notify parent component of selected color change
-    useEffect(() => {
-        if (handleColorChange) {
-            const color: CarColor = colors.find(color => color.MAKE === selectedManufacturer && color["COLOUR_NAME"] === selectedColorName)!;
+    const selectColorName = (colorName: string) => {
+        setSelectedColorName(colorName);
+        const color = colorNameOptions.find((option) => option.COLOUR_NAME === colorName);
+        if (color) {
             handleColorChange(color);
         }
-    }, [selectedColorName]);
+    };
 
     return (
         <div className="flex flex-col gap-4">
@@ -114,17 +130,17 @@ const ColorPicker = ({ colors, handleColorChange, initialColor }: ColorPickerPro
                 options={manufacturers}
                 value={selectedManufacturer}
                 placeholder="Search manufacturers..."
-                onChange={setSelectedManufacturer}
+                onChange={selectManufacturer}
             />
             <SearchableSelect
                 label="Color"
-                options={colorNameOptions.map(c => c["COLOUR_NAME"])}
+                options={colorNameOptions.map((color) => color.COLOUR_NAME)}
                 value={selectedColorName}
                 placeholder="Search colors..."
-                onChange={setSelectedColorName}
+                onChange={selectColorName}
             />
         </div>
     );
 };
 
-export default ColorPicker
+export default ColorPicker;
