@@ -8,6 +8,7 @@ import PaintActions from "~/components/PaintActions";
 import { hsbToRgb } from "~/helpers/hsbToRgb";
 import { rgbToHex } from "~/helpers/rgbToHex";
 import { loadColors } from "~/helpers/loadColors";
+import { createColorHarmony } from "~/helpers/colorHarmony";
 import { useColorMatches } from "~/helpers/useColorMatches";
 import { CarColor } from "~/types/CarColor";
 
@@ -45,6 +46,10 @@ export default function ColorMixer() {
     );
 
     const hex = useMemo(() => rgbToHex(r, g, b), [r, g, b]);
+    const harmony = useMemo(
+        () => createColorHarmony([hsb.hue, hsb.saturation, hsb.brightness]),
+        [hsb.hue, hsb.saturation, hsb.brightness],
+    );
 
     const mixedColor = useMemo(
         () =>
@@ -215,6 +220,41 @@ export default function ColorMixer() {
                         <span className="text-xs text-amber-700 dark:text-amber-400">Could not copy automatically.</span>
                     )}
                 </label>
+
+                <section>
+                    <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">
+                        Harmony suggestions
+                    </h2>
+                    <div className="grid grid-cols-2 gap-2">
+                        {harmony.map((entry) => {
+                            const [red, green, blue] = hsbToRgb(...entry.hsb);
+                            return (
+                                <button
+                                    key={entry.label}
+                                    type="button"
+                                    onClick={() => setHsb({
+                                        hue: entry.hsb[0],
+                                        saturation: entry.hsb[1],
+                                        brightness: entry.hsb[2],
+                                    })}
+                                    className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white p-2 text-left text-xs text-gray-700 hover:border-fuchsia-300 hover:bg-fuchsia-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-fuchsia-700 dark:hover:bg-fuchsia-950/40"
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        className="h-7 w-7 shrink-0 rounded-md border border-gray-200 dark:border-gray-700"
+                                        style={{ backgroundColor: `rgb(${red}, ${green}, ${blue})` }}
+                                    />
+                                    <span className="min-w-0">
+                                        <span className="block truncate font-semibold">{entry.label}</span>
+                                        <span className="font-mono text-[10px] text-gray-500 dark:text-gray-400">
+                                            {entry.hsb[0].toFixed(2)} / {entry.hsb[1].toFixed(2)} / {entry.hsb[2].toFixed(2)}
+                                        </span>
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </section>
 
                 <div className="hidden lg:block">
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
