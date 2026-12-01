@@ -4,6 +4,7 @@ import { useLoaderData } from "@remix-run/react";
 import ColorInfo from "~/components/ColorInfo";
 import ColorMatchList from "~/components/ColorMatchList";
 import ColorPreview from "~/components/ColorPreview";
+import PaintActions from "~/components/PaintActions";
 import { hsbToRgb } from "~/helpers/hsbToRgb";
 import { rgbToHex } from "~/helpers/rgbToHex";
 import { findClosestMatches } from "~/helpers/colorMatching";
@@ -146,6 +147,7 @@ export default function ColorMixer() {
                             <>
                                 <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">{selectedMatch.COLOUR_NAME}</h3>
                                 <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">{selectedMatch.MAKE}</p>
+                                <PaintActions color={selectedMatch} compact />
                                 <div className="flex flex-col xl:flex-row gap-8">
                                     <ColorInfo selectedColor={selectedMatch} />
                                     <ColorPreview selectedColor={selectedMatch} />

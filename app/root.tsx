@@ -26,6 +26,8 @@ const navItems = [
   { to: "/hexToHsb", label: "Hex to HSB" },
   { to: "/photoColorMatcher", label: "Photo Match" },
   { to: "/colorMixer", label: "Color Mixer" },
+  { to: "/savedColors", label: "Saved" },
+  { to: "/compareColors", label: "Compare" },
 ];
 
 export function HydrateFallback() {

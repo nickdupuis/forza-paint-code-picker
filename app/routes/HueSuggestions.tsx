@@ -2,6 +2,7 @@ import type { MetaFunction } from "@remix-run/node";
 import { useEffect, useMemo, useState } from "react";
 import { useLoaderData, useSearchParams } from "@remix-run/react";
 import ColorInfo from "~/components/ColorInfo";
+import PaintActions from "~/components/PaintActions";
 import ColorPreview from "~/components/ColorPreview";
 import { hsbToRgb } from "~/helpers/hsbToRgb";
 import { loadColors } from "~/helpers/loadColors";
@@ -365,6 +366,7 @@ export default function HueSuggestions() {
                         <>
                             <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">{selectedColor.COLOUR_NAME}</h2>
                             <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">{selectedColor.MAKE}</p>
+                            <PaintActions color={selectedColor} compact />
                             <div className="flex flex-col xl:flex-row gap-8">
                                 <ColorInfo selectedColor={selectedColor} />
                                 <ColorPreview selectedColor={selectedColor} />

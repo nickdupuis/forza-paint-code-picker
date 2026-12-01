@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DragEvent, MouseEvent } from "react";
 import { useLoaderData } from "@remix-run/react";
 import ColorInfo from "~/components/ColorInfo";
+import PaintActions from "~/components/PaintActions";
 import ColorPreview from "~/components/ColorPreview";
 import { hexToHsb } from "~/helpers/hexToHSB";
 import { findClosestPhotoMatches } from "~/helpers/colorMatching";
@@ -587,6 +588,7 @@ export default function PhotoColorMatcher() {
                         <>
                             <h2 className="mb-1 text-lg font-bold text-gray-900 dark:text-gray-100">{selectedMatch.COLOUR_NAME}</h2>
                             <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">{selectedMatch.MAKE}</p>
+                            <PaintActions color={selectedMatch} compact />
                             <div className="flex flex-col gap-8 xl:flex-row">
                                 <ColorInfo selectedColor={selectedMatch} />
                                 <ColorPreview selectedColor={selectedMatch} />
