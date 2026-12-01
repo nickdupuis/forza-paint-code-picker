@@ -1,4 +1,5 @@
 import { CarColor } from "~/types/CarColor";
+import { hsbToOklab, oklabDistance } from "~/helpers/perceptualColor";
 
 export type ColorMatch = { color: CarColor; score: number };
 export type ChannelColorMatch = ColorMatch & { channel: 1 | 2 };
@@ -29,12 +30,20 @@ export function similarityScore(
     target: [number, number, number],
     candidate: [number, number, number],
 ): number {
-    const hueDiff = hueDistance(target[0], candidate[0]);
-    const satDiff = Math.abs(clamp01(target[1]) - clamp01(candidate[1]));
-    const briDiff = Math.abs(clamp01(target[2]) - clamp01(candidate[2]));
-    const weightedDistance = hueDiff * 0.55 + satDiff * 0.25 + briDiff * 0.2;
+    const distance = oklabDistance(
+        hsbToOklab([
+            normalizeHueValue(target[0]),
+            clamp01(target[1]),
+            clamp01(target[2]),
+        ]),
+        hsbToOklab([
+            normalizeHueValue(candidate[0]),
+            clamp01(candidate[1]),
+            clamp01(candidate[2]),
+        ]),
+    );
 
-    return Math.min(100, Math.max(0, Math.round((1 - weightedDistance) * 100)));
+    return Math.min(100, Math.max(0, Math.round((1 - distance) * 100)));
 }
 
 /**
@@ -78,6 +87,7 @@ export function findClosestPhotoMatches(
     colors: CarColor[],
     target: [number, number, number],
     limit: number,
+    brightnessTolerance = PHOTO_BRIGHTNESS_TOLERANCE,
 ): PhotoColorMatches {
     const matches: PhotoColorMatches = { primary: [], secondary: [] };
 
@@ -91,17 +101,24 @@ export function findClosestPhotoMatches(
                 continue;
             }
 
-            const hueDiff = hueDistance(target[0], hue);
-            const saturationDiff = Math.abs(clamp01(target[1]) - clamp01(saturation));
-            const brightnessDiff = Math.max(
-                0,
-                Math.abs(clamp01(target[2]) - clamp01(brightness)) - PHOTO_BRIGHTNESS_TOLERANCE,
-            );
-            const weightedDistance = hueDiff * 0.55 + saturationDiff * 0.25 + brightnessDiff * 0.2;
+            const candidate: [number, number, number] = [
+                normalizeHueValue(hue),
+                clamp01(saturation),
+                clamp01(brightness),
+            ];
+            const adjustedTarget: [number, number, number] = [
+                target[0],
+                target[1],
+                Math.abs(target[2] - candidate[2]) <= brightnessTolerance
+                    ? candidate[2]
+                    : candidate[2] > target[2]
+                        ? target[2] + brightnessTolerance
+                        : target[2] - brightnessTolerance,
+            ];
             const match: ChannelColorMatch = {
                 color,
                 channel,
-                score: Math.min(100, Math.max(0, Math.round((1 - weightedDistance) * 100))),
+                score: similarityScore(adjustedTarget, candidate),
             };
 
             matches[channel === 1 ? "primary" : "secondary"].push(match);

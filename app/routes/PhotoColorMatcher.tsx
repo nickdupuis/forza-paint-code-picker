@@ -6,11 +6,11 @@ import ColorInfo from "~/components/ColorInfo";
 import PaintActions from "~/components/PaintActions";
 import ColorPreview from "~/components/ColorPreview";
 import { hexToHsb } from "~/helpers/hexToHSB";
-import { findClosestPhotoMatches } from "~/helpers/colorMatching";
 import type { ChannelColorMatch } from "~/helpers/colorMatching";
 import { hsbToRgb } from "~/helpers/hsbToRgb";
 import { rgbToHex } from "~/helpers/rgbToHex";
 import { loadColors } from "~/helpers/loadColors";
+import { useColorMatches } from "~/helpers/useColorMatches";
 import type { CarColor } from "~/types/CarColor";
 
 const SUPPORTED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
@@ -108,6 +108,7 @@ export default function PhotoColorMatcher() {
     const [sampleError, setSampleError] = useState("");
     const [selectedMatchId, setSelectedMatchId] = useState("");
     const [selectedManufacturer, setSelectedManufacturer] = useState(ALL_MANUFACTURERS);
+    const [brightnessTolerance, setBrightnessTolerance] = useState(0.25);
     const uploadRequestId = useRef(0);
     const magnifierRef = useRef<HTMLCanvasElement>(null);
 
@@ -122,11 +123,14 @@ export default function PhotoColorMatcher() {
             : colors.filter((color) => color.MAKE === selectedManufacturer),
         [colors, selectedManufacturer],
     );
-    const photoMatches = useMemo(
-        () => sampledColor
-            ? findClosestPhotoMatches(filteredColors, sampledColor.hsb, PRIMARY_MATCH_LIMIT)
-            : { primary: [], secondary: [] },
-        [filteredColors, sampledColor],
+    const { photoMatches, isMatching, error: matchError } = useColorMatches(
+        filteredColors,
+        {
+            kind: "photo",
+            target: sampledColor?.hsb ?? null,
+            limit: PRIMARY_MATCH_LIMIT,
+            brightnessTolerance,
+        },
     );
     const visibleMatches = useMemo(
         () => [...photoMatches.primary, ...photoMatches.secondary.slice(0, SECONDARY_MATCH_LIMIT)],
@@ -544,8 +548,23 @@ export default function PhotoColorMatcher() {
                                 ))}
                             </select>
                         </label>
+                        <label className="flex min-w-48 flex-1 items-center gap-2 text-xs font-semibold text-gray-600 dark:text-gray-300 sm:max-w-xs">
+                            <span className="whitespace-nowrap">Light tolerance</span>
+                            <input
+                                type="range"
+                                min="0"
+                                max="1"
+                                step="0.05"
+                                value={brightnessTolerance}
+                                onChange={(event) => setBrightnessTolerance(Number(event.target.value))}
+                                className="min-w-0 flex-1"
+                            />
+                            <span className="w-8 text-right font-mono font-normal">{Math.round(brightnessTolerance * 100)}%</span>
+                        </label>
                     </div>
 
+                    {isMatching && <p role="status" className="mb-3 text-sm text-gray-500 dark:text-gray-400">Finding perceptual matches...</p>}
+                    {matchError && <p role="alert" className="mb-3 text-sm text-amber-700 dark:text-amber-400">{matchError}</p>}
                     {!sampledColor ? (
                         <p className="text-sm text-gray-500 dark:text-gray-400">Sample a point in the image to see matching paints.</p>
                     ) : (

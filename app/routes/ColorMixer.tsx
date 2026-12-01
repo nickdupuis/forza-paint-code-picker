@@ -7,8 +7,8 @@ import ColorPreview from "~/components/ColorPreview";
 import PaintActions from "~/components/PaintActions";
 import { hsbToRgb } from "~/helpers/hsbToRgb";
 import { rgbToHex } from "~/helpers/rgbToHex";
-import { findClosestMatches } from "~/helpers/colorMatching";
 import { loadColors } from "~/helpers/loadColors";
+import { useColorMatches } from "~/helpers/useColorMatches";
 import { CarColor } from "~/types/CarColor";
 
 const MATCH_LIMIT = 8;
@@ -64,9 +64,13 @@ export default function ColorMixer() {
         [hsb.hue, hsb.saturation, hsb.brightness],
     );
 
-    const bestMatches = useMemo(
-        () => findClosestMatches(colors, [hsb.hue, hsb.saturation, hsb.brightness], MATCH_LIMIT),
-        [colors, hsb.hue, hsb.saturation, hsb.brightness],
+    const matchTarget = useMemo<[number, number, number]>(
+        () => [hsb.hue, hsb.saturation, hsb.brightness],
+        [hsb.hue, hsb.saturation, hsb.brightness],
+    );
+    const { closestMatches: bestMatches, isMatching, error: matchError } = useColorMatches(
+        colors,
+        { kind: "closest", target: matchTarget, limit: MATCH_LIMIT },
     );
 
     useEffect(() => {
@@ -216,6 +220,8 @@ export default function ColorMixer() {
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
                         Closest Paint-Code Matches
                     </h3>
+                    {isMatching && <p role="status" className="mb-2 text-xs text-gray-500">Finding the closest paints...</p>}
+                    {matchError && <p role="alert" className="mb-2 text-xs text-amber-700 dark:text-amber-400">{matchError}</p>}
                     <ColorMatchList
                         matches={bestMatches}
                         selectedId={selectedMatchId}
@@ -228,6 +234,8 @@ export default function ColorMixer() {
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
                     Closest Paint-Code Matches
                 </h3>
+                {isMatching && <p role="status" className="mb-2 text-xs text-gray-500">Finding the closest paints...</p>}
+                {matchError && <p role="alert" className="mb-2 text-xs text-amber-700 dark:text-amber-400">{matchError}</p>}
                 <ColorMatchList
                     matches={bestMatches}
                     selectedId={selectedMatchId}

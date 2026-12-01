@@ -7,8 +7,8 @@ import ColorMatchList from "~/components/ColorMatchList";
 import ColorPreview from "~/components/ColorPreview";
 import PaintActions from "~/components/PaintActions";
 import { hexToHsb } from "~/helpers/hexToHSB";
-import { findClosestMatches } from "~/helpers/colorMatching";
 import { loadColors } from "~/helpers/loadColors";
+import { useColorMatches } from "~/helpers/useColorMatches";
 import { CarColor } from "~/types/CarColor";
 
 const HEX_MATCH_LIMIT = 8;
@@ -59,13 +59,14 @@ export default function HexToHsb() {
         } as CarColor;
     }, [normalizedHex]);
 
-    const bestMatches = useMemo(() => {
-        if (!normalizedHex) {
-            return [];
-        }
-
-        return findClosestMatches(colors, hexToHsb(normalizedHex), HEX_MATCH_LIMIT);
-    }, [colors, normalizedHex]);
+    const matchTarget = useMemo(
+        () => normalizedHex ? hexToHsb(normalizedHex) : null,
+        [normalizedHex],
+    );
+    const { closestMatches: bestMatches, isMatching, error: matchError } = useColorMatches(
+        colors,
+        { kind: "closest", target: matchTarget, limit: HEX_MATCH_LIMIT },
+    );
 
     useEffect(() => {
         if (!bestMatches.length) {
@@ -111,6 +112,8 @@ export default function HexToHsb() {
 
                 <div className="mt-6">
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Closest Paint-Code Matches</h3>
+                    {isMatching && <p role="status" className="mb-2 text-xs text-gray-500">Finding the closest paints...</p>}
+                    {matchError && <p role="alert" className="mb-2 text-xs text-amber-700 dark:text-amber-400">{matchError}</p>}
                     {!normalizedHex ? (
                         <p className="text-sm text-gray-500 dark:text-gray-400">Enter a valid hex to see matches.</p>
                     ) : (
