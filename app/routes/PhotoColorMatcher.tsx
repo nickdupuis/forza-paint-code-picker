@@ -9,6 +9,7 @@ import { findClosestPhotoMatches } from "~/helpers/colorMatching";
 import type { ChannelColorMatch } from "~/helpers/colorMatching";
 import { hsbToRgb } from "~/helpers/hsbToRgb";
 import { rgbToHex } from "~/helpers/rgbToHex";
+import { loadColors } from "~/helpers/loadColors";
 import type { CarColor } from "~/types/CarColor";
 
 const SUPPORTED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
@@ -601,8 +602,7 @@ export default function PhotoColorMatcher() {
 }
 
 export const clientLoader = async () => {
-    const response = await fetch(`${import.meta.env.BASE_URL}colors.json`);
-    return response.json();
+    return loadColors();
 };
 
 clientLoader.hydrate = true;

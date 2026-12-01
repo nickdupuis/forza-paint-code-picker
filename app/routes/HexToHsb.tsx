@@ -6,6 +6,7 @@ import ColorInfo from "~/components/ColorInfo";
 import ColorPreview from "~/components/ColorPreview";
 import { hexToHsb } from "~/helpers/hexToHSB";
 import { findClosestMatches } from "~/helpers/colorMatching";
+import { loadColors } from "~/helpers/loadColors";
 import { CarColor } from "~/types/CarColor";
 
 const HEX_MATCH_LIMIT = 8;
@@ -166,8 +167,7 @@ export default function HexToHsb() {
 }
 
 export const clientLoader = async () => {
-    const res = await fetch(`${import.meta.env.BASE_URL}colors.json`);
-    return res.json();
+    return loadColors();
 };
 
 clientLoader.hydrate = true;

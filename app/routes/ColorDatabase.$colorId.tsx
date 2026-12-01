@@ -3,6 +3,7 @@ import type { ClientLoaderFunctionArgs } from "@remix-run/react";
 import { useLoaderData } from "@remix-run/react";
 import ColorInfo from "~/components/ColorInfo";
 import ColorPreview from "~/components/ColorPreview";
+import { loadColors } from "~/helpers/loadColors";
 import { CarColor } from "~/types/CarColor";
 
 export const meta: MetaFunction = () => {
@@ -28,8 +29,7 @@ export default function ColorId() {
 }
 
 export async function clientLoader({ params }: ClientLoaderFunctionArgs) {
-    const res = await fetch(`${import.meta.env.BASE_URL}colors.json`);
-    const colors: CarColor[] = await res.json();
+    const colors = await loadColors();
     return colors.find((c) => c.id === params.colorId) ?? null;
 }
 

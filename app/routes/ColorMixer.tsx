@@ -6,6 +6,7 @@ import ColorPreview from "~/components/ColorPreview";
 import { hsbToRgb } from "~/helpers/hsbToRgb";
 import { rgbToHex } from "~/helpers/rgbToHex";
 import { findClosestMatches } from "~/helpers/colorMatching";
+import { loadColors } from "~/helpers/loadColors";
 import { CarColor } from "~/types/CarColor";
 
 const MATCH_LIMIT = 8;
@@ -271,8 +272,7 @@ export default function ColorMixer() {
 }
 
 export const clientLoader = async () => {
-    const res = await fetch(`${import.meta.env.BASE_URL}colors.json`);
-    return res.json();
+    return loadColors();
 };
 
 clientLoader.hydrate = true;

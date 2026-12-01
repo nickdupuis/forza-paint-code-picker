@@ -4,6 +4,7 @@ import { useLoaderData, useSearchParams } from "@remix-run/react";
 import ColorInfo from "~/components/ColorInfo";
 import ColorPreview from "~/components/ColorPreview";
 import { hsbToRgb } from "~/helpers/hsbToRgb";
+import { loadColors } from "~/helpers/loadColors";
 import { CarColor } from "~/types/CarColor";
 
 interface HueBand {
@@ -355,8 +356,7 @@ export default function HueSuggestions() {
 }
 
 export const clientLoader = async () => {
-    const res = await fetch(`${import.meta.env.BASE_URL}colors.json`);
-    return res.json();
+    return loadColors();
 };
 
 clientLoader.hydrate = true;

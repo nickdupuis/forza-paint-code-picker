@@ -26,6 +26,25 @@ Color data sourced from the [Colour Creation Database](https://www.gtplanet.net/
 npm run dev
 ```
 
+`colorsheet.csv` is the source of truth for paint data. The build generates the
+compact `public/colors.json` dataset with stable, order-independent IDs before
+starting the app:
+
+```sh
+npm run generate-colors
+```
+
+The client validates and caches that dataset so navigation between tools does
+not trigger redundant downloads or parsing.
+
+Quality checks:
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+```
+
 ## Deploy to GitHub Pages
 
 ```sh

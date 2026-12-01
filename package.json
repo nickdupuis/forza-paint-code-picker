@@ -10,7 +10,6 @@
     "lint": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint .",
     "test": "vitest run",
     "typecheck": "tsc --pretty false",
-    "build-csv": "python ./util/scripts/forza-color-parser.py",
     "deploy": "npm run build && gh-pages -d build/client --dotfiles"
   },
   "dependencies": {

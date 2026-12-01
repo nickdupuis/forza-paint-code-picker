@@ -2,6 +2,7 @@ import type { MetaFunction } from "@remix-run/node";
 import { Outlet, useLoaderData, useNavigate, useParams } from "@remix-run/react";
 import { useEffect } from "react";
 import ColorPicker from "~/components/ColorPicker";
+import { loadColors } from "~/helpers/loadColors";
 import { CarColor } from "~/types/CarColor";
 
 export const meta: MetaFunction = () => {
@@ -63,8 +64,7 @@ export default function ColorDatabase() {
 }
 
 export const clientLoader = async () => {
-    const res = await fetch(`${import.meta.env.BASE_URL}colors.json`);
-    return res.json();
+    return loadColors();
 };
 
 clientLoader.hydrate = true;
