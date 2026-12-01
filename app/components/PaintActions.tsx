@@ -30,24 +30,6 @@ function getShareUrl(color: CarColor): string {
     return new URL(path, window.location.origin).toString();
 }
 
-function getDataIssueUrl(color: CarColor): string {
-    const params = new URLSearchParams({
-        title: `Paint data correction: ${color.MAKE} - ${color.COLOUR_NAME}`,
-        body: [
-            `Paint: ${color.MAKE} - ${color.COLOUR_NAME}`,
-            `Paint ID: ${color.id}`,
-            "",
-            "What should be corrected?",
-            "",
-            "Source or supporting evidence:",
-            "",
-            formatPaint(color),
-        ].join("\n"),
-    });
-
-    return `https://github.com/nickdupuis/forza-paint-code-picker/issues/new?${params.toString()}`;
-}
-
 export default function PaintActions({ color, compact = false }: PaintActionsProps) {
     const favorites = useColorCollection(FAVORITES_STORAGE_KEY);
     const [status, setStatus] = useState<"idle" | "recipe" | "link" | "error">("idle");
@@ -91,14 +73,6 @@ export default function PaintActions({ color, compact = false }: PaintActionsPro
                 <button type="button" onClick={() => void copy(getShareUrl(color), "link")} className={buttonClass}>
                     Copy paint link
                 </button>
-                <a
-                    href={getDataIssueUrl(color)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={buttonClass}
-                >
-                    Report data
-                </a>
             </div>
             <div className="mt-2 min-h-4" aria-live="polite">
                 {status === "recipe" && <p className="text-xs text-emerald-700 dark:text-emerald-400">Slider values copied.</p>}
