@@ -10,6 +10,7 @@ import type { ChannelColorMatch } from "~/helpers/colorMatching";
 import { hsbToRgb } from "~/helpers/hsbToRgb";
 import { rgbToHex } from "~/helpers/rgbToHex";
 import { loadColors } from "~/helpers/loadColors";
+import { findDominantColors } from "~/helpers/dominantColors";
 import { useColorMatches } from "~/helpers/useColorMatches";
 import type { CarColor } from "~/types/CarColor";
 
@@ -88,6 +89,24 @@ function getChannelSwatch(match: ChannelColorMatch): string {
     return `rgb(${red}, ${green}, ${blue})`;
 }
 
+function extractImagePalette(image: HTMLImageElement): SampledColor[] {
+    const scale = Math.min(1, 96 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+
+    if (!context) {
+        throw new Error("This browser could not analyze the image palette.");
+    }
+
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return findDominantColors(context.getImageData(0, 0, canvas.width, canvas.height).data).map((rgb) => {
+        const hex = rgbToHex(...rgb);
+        return { hex, hsb: hexToHsb(hex) };
+    });
+}
+
 export const meta: MetaFunction = () => [
     { title: "Photo Paint Matcher | Forza Paint Codes" },
     {
@@ -105,6 +124,7 @@ export default function PhotoColorMatcher() {
     const [sampleSize, setSampleSize] = useState<SampleSize>(21);
     const [samplePoint, setSamplePoint] = useState<SamplePoint | null>(null);
     const [sampledColor, setSampledColor] = useState<SampledColor | null>(null);
+    const [dominantColors, setDominantColors] = useState<SampledColor[]>([]);
     const [sampleError, setSampleError] = useState("");
     const [selectedMatchId, setSelectedMatchId] = useState("");
     const [selectedManufacturer, setSelectedManufacturer] = useState(ALL_MANUFACTURERS);
@@ -269,6 +289,10 @@ export default function PhotoColorMatcher() {
 
         setIsLoadingImage(true);
         setUploadError("");
+        setSamplePoint(null);
+        setSampledColor(null);
+        setSampleError("");
+        setDominantColors([]);
         const url = URL.createObjectURL(file);
         const image = new Image();
         image.src = url;
@@ -288,6 +312,12 @@ export default function PhotoColorMatcher() {
             }
 
             setLoadedImage({ fileName: file.name, image, url });
+            try {
+                setDominantColors(extractImagePalette(image));
+            } catch (error) {
+                setDominantColors([]);
+                setSampleError(error instanceof Error ? error.message : "The image palette could not be extracted.");
+            }
             setIsLoadingImage(false);
             setUploadError("");
         } catch {
@@ -334,6 +364,7 @@ export default function PhotoColorMatcher() {
         setIsLoadingImage(false);
         setSamplePoint(null);
         setSampledColor(null);
+        setDominantColors([]);
         setSampleError("");
         setUploadError("");
     };
@@ -526,6 +557,34 @@ export default function PhotoColorMatcher() {
                                 )}
                             </div>
                         </div>
+                        {dominantColors.length > 0 && (
+                            <section>
+                                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">
+                                    Image palette
+                                </h3>
+                                <div className="flex flex-wrap gap-2">
+                                    {dominantColors.map((color) => (
+                                        <button
+                                            key={color.hex}
+                                            type="button"
+                                            onClick={() => {
+                                                setSamplePoint(null);
+                                                setSampledColor(color);
+                                                setSampleError("");
+                                            }}
+                                            className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-left text-xs text-gray-700 hover:border-fuchsia-300 hover:bg-fuchsia-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-fuchsia-700"
+                                        >
+                                            <span
+                                                aria-hidden="true"
+                                                className="h-7 w-7 rounded-md border border-gray-200 dark:border-gray-700"
+                                                style={{ backgroundColor: color.hex }}
+                                            />
+                                            <span className="font-mono">{color.hex}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
                         {sampleError && <p role="status" className="text-sm text-amber-700 dark:text-amber-400">{sampleError}</p>}
                     </div>
                 )}
