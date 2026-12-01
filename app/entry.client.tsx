@@ -16,3 +16,11 @@ startTransition(() => {
     </StrictMode>
   );
 });
+
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  navigator.serviceWorker.register(
+    `${import.meta.env.BASE_URL}service-worker.js`,
+  ).catch((error: unknown) => {
+    console.error("Service worker registration failed", error);
+  });
+}

@@ -1,4 +1,4 @@
-import type { LinksFunction } from "@remix-run/node";
+import type { LinksFunction, MetaFunction } from "@remix-run/node";
 import {
   Link,
   Links,
@@ -14,12 +14,11 @@ import "./tailwind.css";
 import forzaLogo from "./static/img/forza-logo.png";
 
 
-export const links: LinksFunction = () => [];
-
 const siteUrl = "https://nickdupuis.github.io/forza-paint-code-picker";
 const siteTitle = "Forza Horizon Paint Code Database | Find Any Color";
 const siteDescription = "Browse 10,000+ Forza Horizon paint codes. Search by manufacturer and color name to get exact HSB slider values. Also convert hex colors to Forza HSB format.";
 const siteImage = `${siteUrl}/og-image.png`;
+const basePath = "/forza-paint-code-picker";
 const navItems = [
   { to: "/colorDatabase", label: "Color Database" },
   { to: "/hueSuggestions", label: "Hue Suggestions" },
@@ -30,23 +29,40 @@ const navItems = [
   { to: "/compareColors", label: "Compare" },
 ];
 
+export const links: LinksFunction = () => [
+  { rel: "manifest", href: `${import.meta.env.BASE_URL}manifest.webmanifest` },
+  { rel: "apple-touch-icon", href: `${import.meta.env.BASE_URL}icon-192.png` },
+];
+
+export const meta: MetaFunction = () => [
+  { title: siteTitle },
+  { name: "description", content: siteDescription },
+  { property: "og:title", content: siteTitle },
+  { property: "og:description", content: siteDescription },
+  { property: "og:type", content: "website" },
+  { property: "og:url", content: siteUrl },
+  { property: "og:image", content: siteImage },
+  { property: "og:image:width", content: "1200" },
+  { property: "og:image:height", content: "630" },
+  { name: "twitter:card", content: "summary_large_image" },
+  { name: "twitter:title", content: siteTitle },
+  { name: "twitter:description", content: siteDescription },
+  { name: "twitter:image", content: siteImage },
+];
+
+function getCanonicalUrl(pathname: string): string {
+  const routePath = pathname.startsWith(basePath)
+    ? pathname.slice(basePath.length)
+    : pathname;
+  return `${siteUrl}${routePath || "/"}`;
+}
+
 export function HydrateFallback() {
   return (
     <html lang="en">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{siteTitle}</title>
-        <meta name="description" content={siteDescription} />
-        <meta property="og:title" content={siteTitle} />
-        <meta property="og:description" content={siteDescription} />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content={siteUrl} />
-        <meta property="og:image" content={siteImage} />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={siteTitle} />
-        <meta name="twitter:description" content={siteDescription} />
-        <meta name="twitter:image" content={siteImage} />
         <link rel="canonical" href={siteUrl} />
         <Meta />
         <Links />
@@ -93,6 +109,7 @@ export default function App() {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="canonical" href={getCanonicalUrl(location.pathname)} />
         <Meta />
         <Links />
       </head>

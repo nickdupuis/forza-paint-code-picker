@@ -15,6 +15,7 @@ In Forza Horizon, you can create custom paint jobs by dialing in HSB (Hue, Satur
 - Sample colors from a photo or screenshot and find the closest paint-code matches, optionally filtered by manufacturer
 - Hex-to-HSB converter for matching any color you find online
 - Save paints locally, compare up to four colors, and copy/share exact slider values
+- Installable offline experience with cached app assets and paint data
 - Automatically follows your system's light or dark appearance preference
 
 ## Credits

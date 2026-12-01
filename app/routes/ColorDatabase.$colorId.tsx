@@ -7,9 +7,34 @@ import ColorPreview from "~/components/ColorPreview";
 import { loadColors } from "~/helpers/loadColors";
 import type { CarColor } from "~/types/CarColor";
 
-export const meta: MetaFunction = () => [
-    { title: "Forza Color Selector" },
-];
+function isCarColor(value: unknown): value is CarColor {
+    return typeof value === "object"
+        && value !== null
+        && "id" in value
+        && "MAKE" in value
+        && "COLOUR_NAME" in value
+        && "PAINT_TYPE" in value;
+}
+
+export const meta: MetaFunction<typeof clientLoader> = ({ data }) => {
+    if (!isCarColor(data)) {
+        return [
+            { title: "Paint Not Found | Forza Paint Codes" },
+            { name: "robots", content: "noindex" },
+        ];
+    }
+
+    const title = `${data.COLOUR_NAME} ${data.MAKE} Paint Code | Forza`;
+    const description = `${data.MAKE} ${data.COLOUR_NAME} Forza paint settings: ${data.PAINT_TYPE}, with exact HSB slider values for every color channel.`;
+
+    return [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: `https://nickdupuis.github.io/forza-paint-code-picker/colorDatabase/${data.id}` },
+    ];
+};
 
 export default function ColorId() {
     const selectedColor = useLoaderData<CarColor | null>();

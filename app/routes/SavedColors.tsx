@@ -9,6 +9,7 @@ import type { CarColor } from "~/types/CarColor";
 export const meta: MetaFunction = () => [
     { title: "Saved Forza Paints | Paint Code Picker" },
     { name: "description", content: "View and manage your locally saved Forza paint colors." },
+    { name: "robots", content: "noindex, nofollow" },
 ];
 
 export default function SavedColors() {

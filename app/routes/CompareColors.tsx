@@ -10,6 +10,7 @@ import type { CarColor } from "~/types/CarColor";
 export const meta: MetaFunction = () => [
     { title: "Compare Forza Paint Colors" },
     { name: "description", content: "Compare saved Forza paint colors, slider values, and finishes side by side." },
+    { name: "robots", content: "noindex, nofollow" },
 ];
 
 export default function CompareColors() {
