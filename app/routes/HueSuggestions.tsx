@@ -5,6 +5,7 @@ import ColorInfo from "~/components/ColorInfo";
 import ColorPreview from "~/components/ColorPreview";
 import { hsbToRgb } from "~/helpers/hsbToRgb";
 import { loadColors } from "~/helpers/loadColors";
+import { useDebouncedValue } from "~/helpers/useDebouncedValue";
 import { CarColor } from "~/types/CarColor";
 
 interface HueBand {
@@ -19,6 +20,7 @@ const WHITE_MIN_BRIGHTNESS = 0.85;
 const WHITE_MAX_SATURATION = 0.2;
 const DEFAULT_HUE = "any";
 const DEFAULT_FINISH = "any";
+const RESULTS_PER_PAGE = 100;
 
 const HUE_BANDS: HueBand[] = [
     { value: "white", label: "White", ranges: [] },
@@ -116,7 +118,9 @@ export default function HueSuggestions() {
     const [selectedHue, setSelectedHue] = useState<string>(initialHueFromUrl);
     const [selectedFinish, setSelectedFinish] = useState<string>(initialFinishFromUrl);
     const [searchTerm, setSearchTerm] = useState<string>(initialSearchFromUrl);
+    const debouncedSearchTerm = useDebouncedValue(searchTerm);
     const [selectedColorId, setSelectedColorId] = useState<string>(initialColorIdFromUrl);
+    const [visibleResultCount, setVisibleResultCount] = useState(RESULTS_PER_PAGE);
     const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
 
     const finishOptions = useMemo<Array<{ value: string; label: string }>>(() => {
@@ -147,7 +151,7 @@ export default function HueSuggestions() {
     }, [finishOptions, selectedFinish]);
 
     const filteredColors = useMemo(() => {
-        const search = searchTerm.trim().toLowerCase();
+        const search = debouncedSearchTerm.trim().toLowerCase();
 
         return colors.filter((color) => {
             const hueMatch = matchesHueBand(color, selectedHue);
@@ -160,7 +164,16 @@ export default function HueSuggestions() {
 
             return hueMatch && finishMatch && searchMatch;
         });
-    }, [colors, selectedHue, selectedFinish, searchTerm]);
+    }, [colors, selectedHue, selectedFinish, debouncedSearchTerm]);
+
+    useEffect(() => {
+        setVisibleResultCount(RESULTS_PER_PAGE);
+    }, [selectedHue, selectedFinish, debouncedSearchTerm]);
+
+    const visibleColors = useMemo(
+        () => filteredColors.slice(0, visibleResultCount),
+        [filteredColors, visibleResultCount],
+    );
 
     useEffect(() => {
         if (!filteredColors.length) {
@@ -303,7 +316,7 @@ export default function HueSuggestions() {
                         <p className="text-sm text-gray-500 dark:text-gray-400">No colors match these filters yet. Try widening hue or finish.</p>
                     ) : (
                         <ul className="max-h-[30rem] overflow-y-auto space-y-2 pr-1">
-                            {filteredColors.map((color) => {
+                            {visibleColors.map((color) => {
                                 const isSelected = selectedColor?.id === color.id;
 
                                 return (
@@ -332,6 +345,17 @@ export default function HueSuggestions() {
                                     </li>
                                 );
                             })}
+                            {visibleResultCount < filteredColors.length && (
+                                <li className="pt-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setVisibleResultCount((count) => count + RESULTS_PER_PAGE)}
+                                        className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-fuchsia-300 hover:bg-fuchsia-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-fuchsia-700 dark:hover:bg-fuchsia-950/40"
+                                    >
+                                        Show more ({filteredColors.length - visibleResultCount} remaining)
+                                    </button>
+                                </li>
+                            )}
                         </ul>
                     )}
                 </div>

@@ -18,12 +18,20 @@ interface SearchableSelectProps {
 function SearchableSelect({ label, options, value, placeholder, onChange }: SearchableSelectProps) {
     const [search, setSearch] = useState("");
     const [isOpen, setIsOpen] = useState(false);
+    const [activeIndex, setActiveIndex] = useState(0);
     const ref = useRef<HTMLDivElement>(null);
     const listboxId = useId();
 
     const filtered = search
         ? options.filter((option) => option.toLowerCase().includes(search.toLowerCase()))
         : options;
+
+    const selectOption = (option: string) => {
+        onChange(option);
+        setIsOpen(false);
+        setSearch("");
+        setActiveIndex(0);
+    };
 
     useEffect(() => {
         const handleClick = (event: MouseEvent) => {
@@ -44,12 +52,14 @@ function SearchableSelect({ label, options, value, placeholder, onChange }: Sear
                 role="combobox"
                 aria-expanded={isOpen}
                 aria-controls={listboxId}
+                aria-activedescendant={isOpen && filtered[activeIndex] ? `${listboxId}-${activeIndex}` : undefined}
                 className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-fuchsia-400 focus:border-transparent"
                 placeholder={placeholder}
                 value={isOpen ? search : value}
                 onChange={(event) => {
                     setSearch(event.target.value);
                     setIsOpen(true);
+                    setActiveIndex(0);
                 }}
                 onFocus={() => {
                     setIsOpen(true);
@@ -58,6 +68,19 @@ function SearchableSelect({ label, options, value, placeholder, onChange }: Sear
                 onKeyDown={(event) => {
                     if (event.key === "Escape") {
                         setIsOpen(false);
+                    } else if (event.key === "ArrowDown") {
+                        event.preventDefault();
+                        setIsOpen(true);
+                        if (filtered.length > 0) {
+                            setActiveIndex((index) => Math.min(index + 1, filtered.length - 1));
+                        }
+                    } else if (event.key === "ArrowUp") {
+                        event.preventDefault();
+                        setIsOpen(true);
+                        setActiveIndex((index) => Math.max(index - 1, 0));
+                    } else if (event.key === "Enter" && isOpen && filtered[activeIndex]) {
+                        event.preventDefault();
+                        selectOption(filtered[activeIndex]);
                     }
                 }}
             />
@@ -70,18 +93,16 @@ function SearchableSelect({ label, options, value, placeholder, onChange }: Sear
                     {filtered.length === 0 && (
                         <li className="px-3 py-2 text-sm text-gray-400">No results</li>
                     )}
-                    {filtered.map((option) => (
-                        <li key={option} role="presentation">
+                    {filtered.map((option, index) => (
+                        <li key={`${option}-${index}`} role="presentation">
                             <button
+                                id={`${listboxId}-${index}`}
                                 type="button"
                                 role="option"
                                 aria-selected={option === value}
-                                className={`w-full px-3 py-2 text-left text-sm hover:bg-fuchsia-50 hover:text-fuchsia-600 dark:hover:bg-fuchsia-950/50 dark:hover:text-fuchsia-300 ${option === value ? "bg-fuchsia-50 text-fuchsia-600 dark:bg-fuchsia-950/50 dark:text-fuchsia-300" : "text-gray-900 dark:text-gray-100"}`}
-                                onClick={() => {
-                                    onChange(option);
-                                    setIsOpen(false);
-                                    setSearch("");
-                                }}
+                                onMouseEnter={() => setActiveIndex(index)}
+                                className={`w-full px-3 py-2 text-left text-sm hover:bg-fuchsia-50 hover:text-fuchsia-600 dark:hover:bg-fuchsia-950/50 dark:hover:text-fuchsia-300 ${index === activeIndex || option === value ? "bg-fuchsia-50 text-fuchsia-600 dark:bg-fuchsia-950/50 dark:text-fuchsia-300" : "text-gray-900 dark:text-gray-100"}`}
+                                onClick={() => selectOption(option)}
                             >
                                 {option}
                             </button>

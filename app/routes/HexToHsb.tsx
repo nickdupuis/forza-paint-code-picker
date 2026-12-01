@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLoaderData } from "@remix-run/react";
 import ColorDisplay from "~/components/ColorDisplay";
 import ColorInfo from "~/components/ColorInfo";
+import ColorMatchList from "~/components/ColorMatchList";
 import ColorPreview from "~/components/ColorPreview";
 import { hexToHsb } from "~/helpers/hexToHSB";
 import { findClosestMatches } from "~/helpers/colorMatching";
@@ -112,29 +113,11 @@ export default function HexToHsb() {
                     {!normalizedHex ? (
                         <p className="text-sm text-gray-500 dark:text-gray-400">Enter a valid hex to see matches.</p>
                     ) : (
-                        <ul className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                            {bestMatches.map((match) => {
-                                const isSelected = match.color.id === selectedMatchId;
-
-                                return (
-                                    <li key={match.color.id}>
-                                        <button
-                                            type="button"
-                                            onClick={() => setSelectedMatchId(match.color.id)}
-                                            className={`w-full text-left rounded-lg border px-3 py-2 transition ${
-                                                isSelected
-                                                    ? "border-fuchsia-300 bg-fuchsia-50 dark:border-fuchsia-700 dark:bg-fuchsia-950/50"
-                                                    : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-fuchsia-200 dark:hover:border-fuchsia-700 hover:bg-fuchsia-50/40 dark:hover:bg-fuchsia-950/30"
-                                            }`}
-                                        >
-                                            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{match.color.COLOUR_NAME}</p>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{match.color.MAKE}</p>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">Match {match.score}%</p>
-                                        </button>
-                                    </li>
-                                );
-                            })}
-                        </ul>
+                        <ColorMatchList
+                            matches={bestMatches}
+                            selectedId={selectedMatchId}
+                            onSelect={setSelectedMatchId}
+                        />
                     )}
                 </div>
             </div>
