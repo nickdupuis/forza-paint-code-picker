@@ -7,7 +7,7 @@ function eventMatchesKey(event: Event, key: string): boolean {
     return event instanceof CustomEvent && event.detail?.key === key;
 }
 
-export function useColorCollection(key: string, limit?: number) {
+export function useColorCollection(key: string) {
     const [ids, setIds] = useState<string[]>([]);
     const [error, setError] = useState("");
 
@@ -54,13 +54,8 @@ export function useColorCollection(key: string, limit?: number) {
     }, [key]);
 
     const toggle = useCallback((id: string) => {
-        const nextIds = toggleColorCollectionId(ids, id, limit);
-        if (nextIds === ids) {
-            setError(limit ? `You can compare up to ${limit} paints at once.` : "Collection was not updated.");
-            return;
-        }
-        save(nextIds);
-    }, [ids, limit, save]);
+        save(toggleColorCollectionId(ids, id));
+    }, [ids, save]);
 
     const clear = useCallback(() => save([]), [save]);
 

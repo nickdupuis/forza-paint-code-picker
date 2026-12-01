@@ -11,13 +11,9 @@ export function parseColorCollection(value: string | null): string[] {
     return [...new Set(parsed)];
 }
 
-export function toggleColorCollectionId(ids: string[], id: string, limit?: number): string[] {
+export function toggleColorCollectionId(ids: string[], id: string): string[] {
     if (ids.includes(id)) {
         return ids.filter((existingId) => existingId !== id);
-    }
-
-    if (limit !== undefined && ids.length >= limit) {
-        return ids;
     }
 
     return [...ids, id];

@@ -9,16 +9,12 @@ describe("color collections", () => {
         ]);
     });
 
-    it("toggles paint membership and enforces a collection limit", () => {
-        expect(toggleColorCollectionId(["paint-a"], "paint-b", 2)).toEqual([
+    it("toggles paint membership", () => {
+        expect(toggleColorCollectionId(["paint-a"], "paint-b")).toEqual([
             "paint-a",
             "paint-b",
         ]);
-        expect(toggleColorCollectionId(["paint-a", "paint-b"], "paint-c", 2)).toEqual([
-            "paint-a",
-            "paint-b",
-        ]);
-        expect(toggleColorCollectionId(["paint-a"], "paint-a", 2)).toEqual([]);
+        expect(toggleColorCollectionId(["paint-a"], "paint-a")).toEqual([]);
     });
 
     it("rejects malformed saved state", () => {

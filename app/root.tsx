@@ -26,7 +26,6 @@ const navItems = [
   { to: "/photoColorMatcher", label: "Photo Match" },
   { to: "/colorMixer", label: "Color Mixer" },
   { to: "/savedColors", label: "Saved" },
-  { to: "/compareColors", label: "Compare" },
 ];
 
 export const links: LinksFunction = () => [

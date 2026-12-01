@@ -3,8 +3,6 @@ import { useColorCollection } from "~/helpers/useColorCollection";
 import type { CarColor } from "~/types/CarColor";
 
 export const FAVORITES_STORAGE_KEY = "forza-favorite-colors";
-export const COMPARE_STORAGE_KEY = "forza-compare-colors";
-const COMPARE_LIMIT = 4;
 
 interface PaintActionsProps {
     color: CarColor;
@@ -52,10 +50,8 @@ function getDataIssueUrl(color: CarColor): string {
 
 export default function PaintActions({ color, compact = false }: PaintActionsProps) {
     const favorites = useColorCollection(FAVORITES_STORAGE_KEY);
-    const comparison = useColorCollection(COMPARE_STORAGE_KEY, COMPARE_LIMIT);
     const [status, setStatus] = useState<"idle" | "recipe" | "link" | "error">("idle");
     const isFavorite = favorites.ids.includes(color.id);
-    const isComparing = comparison.ids.includes(color.id);
 
     useEffect(() => {
         if (status === "idle") {
@@ -89,14 +85,6 @@ export default function PaintActions({ color, compact = false }: PaintActionsPro
                 >
                     {isFavorite ? "Saved" : "Save paint"}
                 </button>
-                <button
-                    type="button"
-                    aria-pressed={isComparing}
-                    onClick={() => comparison.toggle(color.id)}
-                    className={`${buttonClass} ${isComparing ? "border-fuchsia-300 text-fuchsia-700 dark:border-fuchsia-700 dark:text-fuchsia-300" : ""}`}
-                >
-                    {isComparing ? "In comparison" : "Compare"}
-                </button>
                 <button type="button" onClick={() => void copy(formatPaint(color), "recipe")} className={buttonClass}>
                     Copy sliders
                 </button>
@@ -117,7 +105,6 @@ export default function PaintActions({ color, compact = false }: PaintActionsPro
                 {status === "link" && <p className="text-xs text-emerald-700 dark:text-emerald-400">Paint link copied.</p>}
                 {status === "error" && <p className="text-xs text-amber-700 dark:text-amber-400">Could not copy automatically.</p>}
                 {favorites.error && <p className="text-xs text-amber-700 dark:text-amber-400">{favorites.error}</p>}
-                {comparison.error && <p className="text-xs text-amber-700 dark:text-amber-400">{comparison.error}</p>}
             </div>
         </div>
     );

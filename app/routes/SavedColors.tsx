@@ -1,6 +1,6 @@
 import type { MetaFunction } from "@remix-run/node";
 import { Link, useLoaderData } from "@remix-run/react";
-import { COMPARE_STORAGE_KEY, FAVORITES_STORAGE_KEY } from "~/components/PaintActions";
+import { FAVORITES_STORAGE_KEY } from "~/components/PaintActions";
 import ColorPreview from "~/components/ColorPreview";
 import { loadColors } from "~/helpers/loadColors";
 import { useColorCollection } from "~/helpers/useColorCollection";
@@ -15,7 +15,6 @@ export const meta: MetaFunction = () => [
 export default function SavedColors() {
     const colors = useLoaderData<CarColor[]>();
     const favorites = useColorCollection(FAVORITES_STORAGE_KEY);
-    const comparison = useColorCollection(COMPARE_STORAGE_KEY, 4);
     const savedColors = favorites.ids
         .map((id) => colors.find((color) => color.id === id))
         .filter((color): color is CarColor => color !== undefined);
@@ -41,7 +40,6 @@ export default function SavedColors() {
             </header>
 
             {favorites.error && <p role="alert" className="text-sm text-amber-700 dark:text-amber-400">{favorites.error}</p>}
-            {comparison.error && <p role="alert" className="text-sm text-amber-700 dark:text-amber-400">{comparison.error}</p>}
 
             {savedColors.length === 0 ? (
                 <div className="rounded-2xl border border-gray-200 bg-gray-50 p-8 text-center dark:border-gray-700 dark:bg-gray-900">
@@ -64,13 +62,6 @@ export default function SavedColors() {
                             <div className="mt-4 flex items-end justify-between gap-3">
                                 <ColorPreview selectedColor={color} />
                                 <div className="flex flex-col gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => comparison.toggle(color.id)}
-                                        className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:border-fuchsia-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                    >
-                                        {comparison.ids.includes(color.id) ? "In comparison" : "Compare"}
-                                    </button>
                                     <button
                                         type="button"
                                         onClick={() => favorites.toggle(color.id)}
