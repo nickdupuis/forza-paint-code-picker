@@ -1,0 +1,22 @@
+{
+  "name": "Forza Horizon Paint Code Picker",
+  "short_name": "Paint Codes",
+  "description": "Search, match, save, and compare Forza Horizon paint codes.",
+  "start_url": "/forza-paint-code-picker/",
+  "scope": "/forza-paint-code-picker/",
+  "display": "standalone",
+  "background_color": "#030712",
+  "theme_color": "#c026d3",
+  "icons": [
+    {
+      "src": "/forza-paint-code-picker/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/forza-paint-code-picker/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

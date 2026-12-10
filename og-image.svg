@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111827"/>
+      <stop offset="1" stop-color="#030712"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ec4899"/>
+      <stop offset="1" stop-color="#c026d3"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#background)"/>
+  <circle cx="1020" cy="90" r="230" fill="#c026d3" opacity=".13"/>
+  <circle cx="1100" cy="600" r="300" fill="#ec4899" opacity=".1"/>
+  <rect x="86" y="94" width="14" height="442" rx="7" fill="url(#accent)"/>
+  <text x="142" y="205" fill="#f9fafb" font-family="Arial, Helvetica, sans-serif" font-size="82" font-weight="700">
+    Forza Paint Codes
+  </text>
+  <text x="145" y="294" fill="#d1d5db" font-family="Arial, Helvetica, sans-serif" font-size="38">
+    Search, match, save, and compare 10,000+ colors
+  </text>
+  <rect x="145" y="364" width="178" height="112" rx="20" fill="#ef4444"/>
+  <rect x="341" y="364" width="178" height="112" rx="20" fill="#f59e0b"/>
+  <rect x="537" y="364" width="178" height="112" rx="20" fill="#10b981"/>
+  <rect x="733" y="364" width="178" height="112" rx="20" fill="#3b82f6"/>
+  <rect x="929" y="364" width="178" height="112" rx="20" fill="#c026d3"/>
+  <text x="145" y="555" fill="#9ca3af" font-family="Arial, Helvetica, sans-serif" font-size="25">
+    Exact HSB sliders for the Forza paint editor
+  </text>
+</svg>
