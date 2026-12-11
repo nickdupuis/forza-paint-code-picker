@@ -44,7 +44,7 @@ export default function ColorDatabase() {
             <div>
                 <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Forza color database</h1>
                 <p className="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">
-                    Browse 10,000+ real-world car colors and get the HSB values to recreate them in Forza.
+                    Browse 10,000+ real-world car paint colors, view their HSB values, and use them to recreate those colors in Forza Motorsport and Forza Horizon.
                 </p>
             </div>
             <div className="flex flex-col lg:flex-row gap-8">
